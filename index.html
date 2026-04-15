@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manugu's Restaurant</title>
+<link rel="stylesheet" href="MenuStyle.css">
+</head>
+
+<body>
+
+<div id="popup" class="popup hidden"></div>
+
+<!-- AUTH -->
+<div class="container" id="authBox">
+
+    <div class="form-box" id="signupBox">
+        <h2>Create Account</h2>
+
+        <input id="username" placeholder="Username">
+        <input id="password" type="password" placeholder="Password">
+        <button onclick="signup()">Sign Up</button>
+        <p onclick="showLogin()">Login</p>
+    </div>
+
+    <div class="form-box hidden" id="loginBox">
+        <h2>Login</h2>
+
+        <input id="loginUser" placeholder="Username">
+        <input id="loginPass" type="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p onclick="showSignup()">Create Account</p>
+    </div>
+
+</div>
+
+<!-- MENU -->
+<div class="menu hidden" id="menu">
+
+<h1>🍽️ Manugu's Restaurant</h1>
+
+<div class="menu-grid">
+
+    <div class="card kota" onclick="showKota()">Kota</div>
+    <div class="card burger" onclick="showBurgers()">Burgers</div>
+    <div class="card chips" onclick="showChips()">Chips</div>
+    <div class="card chicken" onclick="showChicken()">Chicken</div>
+
+</div>
+
+<div id="itemsBox" class="items"></div>
+
+<div class="cart">
+    <h2>Your Cart 🛒</h2>
+    <ul id="cartList"></ul>
+
+    <h3>Total: R <span id="total">0</span></h3>
+
+    <button onclick="checkout()">ORDER</button>
+</div>
+
+</div>
+
+<script>
+
+let user = {};
+let cart = {};
+let total = 0;
+
+/* POPUP */
+function popup(msg){
+    let p = document.getElementById("popup");
+    p.innerText = msg;
+    p.classList.remove("hidden");
+    p.classList.add("show");
+
+    setTimeout(()=>p.classList.add("hidden"),2000);
+}
+
+/* AUTH */
+function signup(){
+    user.username = document.getElementById("username").value;
+    user.password = document.getElementById("password").value;
+
+    popup("Account created successfully!");
+    showLogin();
+}
+
+function login(){
+    let u = document.getElementById("loginUser").value;
+    let p = document.getElementById("loginPass").value;
+
+    if(u === user.username && p === user.password){
+
+        popup("Logged in successfully!");
+
+        setTimeout(()=>{
+            document.getElementById("authBox").style.display="none";
+            document.getElementById("menu").classList.remove("hidden");
+        },1200);
+
+    } else {
+        popup("Wrong login details!");
+    }
+}
+
+function showLogin(){
+    document.getElementById("signupBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function showSignup(){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("signupBox").classList.remove("hidden");
+}
+
+/* CLEAR */
+function clearItems(){
+    document.getElementById("itemsBox").innerHTML = "";
+}
+
+/* ===== KOTA (RESTORED FULL DETAILS) ===== */
+function showKota(){
+    clearItems();
+    document.getElementById("itemsBox").innerHTML = `
+        <div class="box">
+        <h2>Kota 🥙</h2>
+
+        <p><b>Basic Kota (R35)</b> - Chips, Egg, Polony, Sauce</p>
+        <button onclick="add('Basic Kota',35)">Add to Cart</button>
+
+        <p><b>Cheese Kota (R45)</b> - Chips, Egg, Cheese, Polony, Sauce</p>
+        <button onclick="add('Cheese Kota',45)">Add to Cart</button>
+
+        <p><b>Deluxe Kota (R60)</b> - Chicken, Egg, Cheese, Chips, Sauce</p>
+        <button onclick="add('Deluxe Kota',60)">Add to Cart</button>
+        </div>
+    `;
+}
+
+/* BURGERS */
+function showBurgers(){
+    clearItems();
+    document.getElementById("itemsBox").innerHTML = `
+        <div class="box">
+        <h2>Burgers 🍔</h2>
+
+        <button onclick="add('Cheeseburger',35)">Cheeseburger R35</button>
+        <button onclick="add('Chicken Burger',40)">Chicken R40</button>
+        <button onclick="add('Spicy Burger',45)">Spicy R45</button>
+        <button onclick="add('Veggie Burger',30)">Veggie R30</button>
+        </div>
+    `;
+}
+
+/* CHIPS */
+function showChips(){
+    clearItems();
+    document.getElementById("itemsBox").innerHTML = `
+        <div class="box">
+        <h2>Chips 🍟</h2>
+
+        <button onclick="add('Small Chips',25)">Small R25</button>
+        <button onclick="add('Medium Chips',35)">Medium R35</button>
+        <button onclick="add('Large Chips',50)">Large R50</button>
+        </div>
+    `;
+}
+
+/* CHICKEN */
+function showChicken(){
+    clearItems();
+    document.getElementById("itemsBox").innerHTML = `
+        <div class="box">
+        <h2>Chicken 🍗</h2>
+
+        <button onclick="add('Chicken Leg',20)">Leg R20</button>
+        <button onclick="add('Wings',35)">Wings R35</button>
+        <button onclick="add('Full Chicken',130)">Full R130</button>
+        </div>
+    `;
+}
+
+/* CART */
+function add(name, price){
+
+    if(cart[name]){
+        cart[name].qty++;
+    } else {
+        cart[name] = {price:price, qty:1};
+    }
+
+    total += price;
+    updateCart();
+    popup(name + " added");
+}
+
+/* UPDATE CART */
+function updateCart(){
+
+    let list = document.getElementById("cartList");
+    list.innerHTML = "";
+
+    for(let item in cart){
+
+        let d = cart[item];
+
+        let li = document.createElement("li");
+        li.innerHTML = `
+        ${item} x${d.qty} = R${d.qty * d.price}
+        `;
+        list.appendChild(li);
+    }
+
+    document.getElementById("total").innerText = total;
+}
+
+/* ===== FINAL CHECKOUT ===== */
+function checkout(){
+
+    if(Object.keys(cart).length === 0){
+        popup("Cart is empty!");
+        return;
+    }
+
+    document.body.innerHTML = `
+        <div class="final-screen">
+            <div class="big-text">
+                THANK YOU <br>
+                ORDER SUCCESSFULLY <br>
+                ENJOY YOUR MEAL 🍽️
+            </div>
+
+            <button class="done-btn" onclick="restart()">
+                DONE
+            </button>
+        </div>
+    `;
+}
+
+/* RESTART SYSTEM */
+function restart(){
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
